@@ -1,0 +1,28 @@
+# Dipakai Dokploy (tipe service "Compose"), sama seperti personal-portfolio.
+# Domain + HTTPS: Dokploy UI → Domains → service "web", port 8080.
+#
+# VITE_* ditanam saat BUILD, jadi isi di Dokploy → Environment lalu klik Deploy
+# (bukan sekadar restart) setiap kali nilainya berubah.
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL:-https://berstudio.id}
+        VITE_META_PIXEL_ID: ${VITE_META_PIXEL_ID:-}
+    restart: unless-stopped
+    expose:
+      - "8080"
+    networks:
+      - dokploy-network
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  dokploy-network:
+    external: true

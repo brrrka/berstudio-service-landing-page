@@ -2,25 +2,36 @@
 
 /* Font family declaration for reliable cross-device rendering */
 * {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Running bar animation - seamless infinite scroll */
-@keyframes scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-25%);
-  }
+/* Endless marquee (logo klien & testimoni). Track berisi 2 salinan item → geser -50% = loop mulus. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-.animate-scroll {
-  animation: scroll 15s linear infinite;
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
   display: flex;
   width: max-content;
+  animation: marquee var(--marquee-duration, 30s) linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
 }
 
 /* Rotating text animation */
@@ -87,61 +98,4 @@
 .scrollbar-thin::-webkit-scrollbar-thumb {
   background-color: rgb(165 180 252);
   border-radius: 3px;
-}
-
-/* Smooth carousel slide animations */
-@keyframes fadeSlideIn {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes slideRight {
-  0% {
-    transform: translateX(-20px);
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slideLeft {
-  0% {
-    transform: translateX(20px);
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-.carousel-fade-slide {
-  animation: fadeSlideIn 0.5s ease-out;
-}
-
-.carousel-slide-right {
-  animation: slideRight 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.carousel-slide-left {
-  animation: slideLeft 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-/* Enhanced project card transitions */
-.project-card-transition {
-  transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
-  transform-origin: center;
-}
-
-.project-card-transition:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 }
