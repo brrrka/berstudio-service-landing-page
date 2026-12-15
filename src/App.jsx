@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { track, waLink, getAdSource, EMAIL } from './tracking';
 import { fetchStudio, submitLead, assetUrl, promoEnd } from './api';
 import { NICHES } from './niches';
@@ -606,11 +606,14 @@ export default function App({ niche = null }) {
   }, [showcaseProjects.length]);
   const showcase = showcaseProjects[showcaseIdx % Math.max(1, showcaseProjects.length)];
 
-  // Portfolio: tampilkan 6 dulu, sisanya lewat tombol
-  const [showAllProjects, setShowAllProjects] = useState(false);
+  // Portfolio: satu baris yang digeser, tombol panah di desktop
+  const projectsRowRef = useRef(null);
+  const scrollProjects = (dir) => {
+    const row = projectsRowRef.current;
+    if (row) row.scrollBy({ left: dir * row.clientWidth * 0.9, behavior: 'smooth' });
+  };
   // Perbandingan versi HP: pilih pembanding, satu baris per aspek
   const [compareWith, setCompareWith] = useState('social');
-  const visibleProjects = showAllProjects ? PROJECTS : PROJECTS.slice(0, 6);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -860,25 +863,9 @@ export default function App({ niche = null }) {
         </div>
       </section>
 
-      {/* Trust Strip & Stats */}
-      <section className="py-12 md:py-16 bg-white border-b border-gray-100">
+      {/* Stats */}
+      <section className="py-6 md:py-8 bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-sm md:text-base font-semibold text-gray-500 uppercase tracking-wider mb-5">
-            Mitra BerStudio
-          </p>
-          {clients.length >= 6 ? (
-            <Marquee
-              className="mb-12 -mx-4 sm:mx-0 py-4"
-              items={clients}
-              secondsPerItem={3}
-              renderItem={(c, copy) => <ClientLogo key={`${copy}-${c.id}`} client={c} />}
-            />
-          ) : (
-            <div className="flex flex-wrap justify-center mb-12 py-4">
-              {clients.map((c) => <ClientLogo key={c.id} client={c} />)}
-            </div>
-          )}
-
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 text-center">
             <div className="p-3 md:p-6">
               <div className="text-3xl sm:text-4xl md:text-5xl font-bold text-indigo-600 mb-1 md:mb-2">
@@ -905,7 +892,7 @@ export default function App({ niche = null }) {
       </section>
 
       {/* Tentang BerStudio Section */}
-      <section id="about" className="relative pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-24 lg:pb-32">
+      <section id="about" className="relative pt-10 pb-16 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="order-2 lg:order-1">
@@ -999,6 +986,24 @@ export default function App({ niche = null }) {
       </section>
 
 
+      {/* Pita logo klien */}
+      <section aria-label="Klien BerStudio" className="py-6 md:py-8 bg-white border-y border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {clients.length >= 6 ? (
+            <Marquee
+              className="-mx-4 sm:mx-0 py-4"
+              items={clients}
+              secondsPerItem={3}
+              renderItem={(c, copy) => <ClientLogo key={`${copy}-${c.id}`} client={c} />}
+            />
+          ) : (
+            <div className="flex flex-wrap justify-center py-4">
+              {clients.map((c) => <ClientLogo key={c.id} client={c} />)}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* Process Section */}
       <section id="process" className="relative py-14 md:py-20 lg:py-28 bg-gray-950 text-white overflow-hidden">
         <div aria-hidden="true" className="absolute -top-32 left-1/4 w-96 h-96 bg-indigo-600/30 rounded-full blur-3xl"></div>
@@ -1081,12 +1086,13 @@ export default function App({ niche = null }) {
             </p>
           </div>
 
-          {/* HP: geser ke samping. Tablet/desktop: grid. */}
-          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 pb-4 md:pb-0">
-            {visibleProjects.map((project) => (
+          {/* Satu baris, digeser ke samping. Desktop: tombol panah. */}
+          <div className="relative">
+          <div ref={projectsRowRef} className="flex gap-5 lg:gap-8 overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-thin -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 pb-4">
+            {PROJECTS.map((project) => (
               <article
                 key={project.id}
-                className="group snap-center shrink-0 w-[85%] sm:w-[60%] md:w-auto flex flex-col bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl hover:border-indigo-200 transition-shadow duration-300"
+                className="group snap-start shrink-0 w-[85%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-4rem)/3)] flex flex-col bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl hover:border-indigo-200 transition-shadow duration-300"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-gray-100 border-b border-gray-100">
                   <img
@@ -1136,18 +1142,22 @@ export default function App({ niche = null }) {
               </article>
             ))}
           </div>
-          <p className="md:hidden text-center text-sm text-gray-400 mt-3">Geser untuk melihat project lainnya →</p>
-
-          {PROJECTS.length > 6 && (
-            <div className="text-center mt-10">
-              <button
-                type="button"
-                onClick={() => setShowAllProjects((v) => !v)}
-                className="px-6 py-3 rounded-xl border-2 border-indigo-600 text-indigo-600 font-semibold hover:bg-indigo-600 hover:text-white transition-colors"
-              >
-                {showAllProjects ? 'Tampilkan lebih sedikit' : `Lihat semua ${PROJECTS.length} project`}
-              </button>
-            </div>
+          {PROJECTS.length > 3 && ['prev', 'next'].map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => scrollProjects(d === 'prev' ? -1 : 1)}
+              aria-label={d === 'prev' ? 'Project sebelumnya' : 'Project berikutnya'}
+              className={`hidden lg:flex absolute top-1/3 ${d === 'prev' ? '-left-5' : '-right-5'} w-11 h-11 items-center justify-center rounded-full bg-white border border-gray-200 shadow-md text-gray-700 hover:text-indigo-600 hover:border-indigo-300 transition-colors`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d === 'prev' ? 'M15 19l-7-7 7-7' : 'M9 5l7 7-7 7'} />
+              </svg>
+            </button>
+          ))}
+          </div>
+          {PROJECTS.length > 1 && (
+            <p className="text-center text-sm text-gray-400 mt-3">Geser untuk melihat project lainnya →</p>
           )}
         </div>
       </section>

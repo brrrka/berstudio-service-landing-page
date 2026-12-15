@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Variabel VITE_* ditanam ke JavaScript saat build (bukan saat container jalan),
 # jadi harus dikirim sebagai build args. Ganti nilainya → build ulang image.
-ARG VITE_API_URL=""
+ARG VITE_API_URL=https://berstudio.id
 ARG VITE_META_PIXEL_ID=""
 ENV VITE_API_URL=$VITE_API_URL \
     VITE_META_PIXEL_ID=$VITE_META_PIXEL_ID
